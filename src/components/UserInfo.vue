@@ -32,87 +32,137 @@
                 </div>
             </section>
 
-            <!-- 右：账号登录 / 注册 -->
+            <!-- 右：账号登录 / 注册 / 课堂体验 -->
             <section class="cover-form">
                 <div class="form-card">
-                    <div class="auth-switch">
-                        <button type="button" :class="['switch-btn', { active: mode === 'login' }]"
-                            @click="mode = 'login'">快速登录</button>
-                        <button type="button" :class="['switch-btn', { active: mode === 'register' }]"
-                            @click="mode = 'register'">首次登记</button>
+                    <div v-if="classroomEnabled" class="login-type-switch">
+                        <button type="button" :class="['type-btn', { active: loginType === 'research' }]"
+                            @click="loginType = 'research'">科研登录</button>
+                        <button type="button" :class="['type-btn', { active: loginType === 'classroom' }]"
+                            @click="loginType = 'classroom'">课堂体验</button>
                     </div>
 
-                    <!-- 登录 -->
-                    <el-form v-if="mode === 'login'" ref="loginRef" :model="loginForm" :rules="loginRules"
-                        label-position="top" class="info-form" @submit.prevent>
-                        <div class="form-row">
-                            <el-form-item label="学号" prop="student_id">
-                                <el-input v-model="loginForm.student_id" placeholder="请输入学号" size="large"
-                                    @keyup.enter="submitLogin"></el-input>
-                            </el-form-item>
-
-                            <el-form-item label="姓名" prop="name">
-                                <el-input v-model="loginForm.name" placeholder="请输入姓名" size="large"
-                                    @keyup.enter="submitLogin"></el-input>
-                            </el-form-item>
+                    <template v-if="loginType === 'research' || !classroomEnabled">
+                        <div class="auth-switch">
+                            <button type="button" :class="['switch-btn', { active: mode === 'login' }]"
+                                @click="mode = 'login'">快速登录</button>
+                            <button type="button" :class="['switch-btn', { active: mode === 'register' }]"
+                                @click="mode = 'register'">首次登记</button>
                         </div>
 
-                        <el-form-item label="测验序号" prop="test_round">
-                            <el-input-number v-model="loginForm.test_round" :min="1" :max="20" placeholder="本次是第几次测验"
-                                class="full-width" size="large" controls-position="right"></el-input-number>
-                        </el-form-item>
+                        <!-- 登录 -->
+                        <el-form v-if="mode === 'login'" ref="loginRef" :model="loginForm" :rules="loginRules"
+                            label-position="top" class="info-form" @submit.prevent>
+                            <div class="form-row">
+                                <el-form-item label="学号" prop="student_id">
+                                    <el-input v-model="loginForm.student_id" placeholder="请输入学号" size="large"
+                                        @keyup.enter="submitLogin"></el-input>
+                                </el-form-item>
 
-                        <el-form-item class="submit-item">
-                            <el-button type="primary" size="large" class="submit-btn" :loading="loading"
-                                @click="submitLogin">进入测评</el-button>
-                        </el-form-item>
+                                <el-form-item label="姓名" prop="name">
+                                    <el-input v-model="loginForm.name" placeholder="请输入姓名" size="large"
+                                        @keyup.enter="submitLogin"></el-input>
+                                </el-form-item>
+                            </div>
 
-                        <p class="form-tip">第一次使用？<a href="javascript:void(0)" @click="mode = 'register'">先去登记</a></p>
-                    </el-form>
+                            <el-form-item label="测验序号" prop="test_round">
+                                <el-input-number v-model="loginForm.test_round" :min="1" :max="20" placeholder="本次是第几次测验"
+                                    class="full-width" size="large" controls-position="right"></el-input-number>
+                            </el-form-item>
 
-                    <!-- 注册 -->
-                    <el-form v-else ref="registerRef" :model="registerForm" :rules="registerRules" label-position="top"
+                            <el-form-item class="submit-item">
+                                <el-button type="primary" size="large" class="submit-btn" :loading="loading"
+                                    @click="submitLogin">进入测评</el-button>
+                            </el-form-item>
+
+                            <p class="form-tip">第一次使用？<a href="javascript:void(0)" @click="mode = 'register'">先去登记</a></p>
+                        </el-form>
+
+                        <!-- 注册 -->
+                        <el-form v-else ref="registerRef" :model="registerForm" :rules="registerRules" label-position="top"
+                            class="info-form" @submit.prevent>
+                            <div class="form-row">
+                                <el-form-item label="学号" prop="student_id">
+                                    <el-input v-model="registerForm.student_id" placeholder="请输入学号"
+                                        size="large"></el-input>
+                                </el-form-item>
+
+                                <el-form-item label="姓名" prop="name">
+                                    <el-input v-model="registerForm.name" placeholder="请输入你的姓名" size="large"></el-input>
+                                </el-form-item>
+                            </div>
+
+                            <div class="form-row">
+                                <el-form-item label="性别" prop="gender">
+                                    <el-select v-model="registerForm.gender" placeholder="请选择性别" class="full-width"
+                                        size="large">
+                                        <el-option label="男" value="男"></el-option>
+                                        <el-option label="女" value="女"></el-option>
+                                    </el-select>
+                                </el-form-item>
+
+                                <el-form-item label="出生日期" prop="birth_date">
+                                    <el-date-picker v-model="registerForm.birth_date" type="date" placeholder="请选择出生日期"
+                                        class="full-width" size="large" format="YYYY-MM-DD"
+                                        value-format="YYYY-MM-DD"></el-date-picker>
+                                </el-form-item>
+                            </div>
+
+                            <el-form-item label="学校" prop="school">
+                                <el-autocomplete v-model="registerForm.school" :fetch-suggestions="querySchools"
+                                    placeholder="请输入或选择学校" class="full-width" size="large"></el-autocomplete>
+                            </el-form-item>
+
+                            <div class="form-row">
+                                <el-form-item label="年级" prop="grade">
+                                    <el-input-number v-model="registerForm.grade" :min="1" :max="12" placeholder="请输入年级"
+                                        class="full-width" size="large" controls-position="right"></el-input-number>
+                                </el-form-item>
+
+                                <el-form-item label="班级" prop="class_number">
+                                    <el-input-number v-model="registerForm.class_number" :min="1" :max="30"
+                                        placeholder="请输入班级" class="full-width" size="large"
+                                        controls-position="right"></el-input-number>
+                                </el-form-item>
+                            </div>
+
+                            <el-form-item class="submit-item">
+                                <el-button type="primary" size="large" class="submit-btn" :loading="loading"
+                                    @click="submitRegister">登记并开始</el-button>
+                            </el-form-item>
+
+                            <p class="form-tip">已经登记过？<a href="javascript:void(0)" @click="mode = 'login'">快速登录</a></p>
+                        </el-form>
+                    </template>
+
+                    <!-- 课堂体验 -->
+                    <el-form v-else ref="classroomRef" :model="classroomForm" :rules="classroomRules" label-position="top"
                         class="info-form" @submit.prevent>
                         <div class="form-row">
-                            <el-form-item label="学号" prop="student_id">
-                                <el-input v-model="registerForm.student_id" placeholder="请输入学号"
-                                    size="large"></el-input>
-                            </el-form-item>
-
                             <el-form-item label="姓名" prop="name">
-                                <el-input v-model="registerForm.name" placeholder="请输入你的姓名" size="large"></el-input>
-                            </el-form-item>
-                        </div>
-
-                        <div class="form-row">
-                            <el-form-item label="性别" prop="gender">
-                                <el-select v-model="registerForm.gender" placeholder="请选择性别" class="full-width"
-                                    size="large">
-                                    <el-option label="男" value="男"></el-option>
-                                    <el-option label="女" value="女"></el-option>
-                                </el-select>
+                                <el-input v-model="classroomForm.name" placeholder="请输入你的姓名" size="large"></el-input>
                             </el-form-item>
 
                             <el-form-item label="出生日期" prop="birth_date">
-                                <el-date-picker v-model="registerForm.birth_date" type="date" placeholder="请选择出生日期"
+                                <el-date-picker v-model="classroomForm.birth_date" type="date" placeholder="请选择出生日期"
                                     class="full-width" size="large" format="YYYY-MM-DD"
                                     value-format="YYYY-MM-DD"></el-date-picker>
                             </el-form-item>
                         </div>
 
                         <el-form-item label="学校" prop="school">
-                            <el-autocomplete v-model="registerForm.school" :fetch-suggestions="querySchools"
+                            <el-autocomplete v-model="classroomForm.school" :fetch-suggestions="querySchools"
                                 placeholder="请输入或选择学校" class="full-width" size="large"></el-autocomplete>
                         </el-form-item>
 
                         <div class="form-row">
                             <el-form-item label="年级" prop="grade">
-                                <el-input-number v-model="registerForm.grade" :min="1" :max="12" placeholder="请输入年级"
+                                <el-input-number v-model="classroomForm.grade" :min="1" :max="12" placeholder="请输入年级"
                                     class="full-width" size="large" controls-position="right"></el-input-number>
                             </el-form-item>
 
                             <el-form-item label="班级" prop="class_number">
-                                <el-input-number v-model="registerForm.class_number" :min="1" :max="30"
+                                <el-input-number v-model="classroomForm.class_number" :min="1" :max="30"
                                     placeholder="请输入班级" class="full-width" size="large"
                                     controls-position="right"></el-input-number>
                             </el-form-item>
@@ -120,10 +170,8 @@
 
                         <el-form-item class="submit-item">
                             <el-button type="primary" size="large" class="submit-btn" :loading="loading"
-                                @click="submitRegister">登记并开始</el-button>
+                                @click="submitClassroom">开始体验</el-button>
                         </el-form-item>
-
-                        <p class="form-tip">已经登记过？<a href="javascript:void(0)" @click="mode = 'login'">快速登录</a></p>
                     </el-form>
                 </div>
             </section>
@@ -155,10 +203,13 @@ import { ElMessage } from 'element-plus';
 import HeroIllustration from './HeroIllustration.vue';
 
 const router = useRouter();
+const classroomEnabled = ref(true);
+const loginType = ref('research');
 const mode = ref('login');
 const loading = ref(false);
 const loginRef = ref(null);
 const registerRef = ref(null);
+const classroomRef = ref(null);
 const recentSchools = ref([]);
 
 const loginForm = reactive({
@@ -171,6 +222,14 @@ const registerForm = reactive({
     student_id: '',
     name: '',
     gender: '',
+    school: '',
+    grade: null,
+    class_number: null,
+    birth_date: null
+});
+
+const classroomForm = reactive({
+    name: '',
     school: '',
     grade: null,
     class_number: null,
@@ -203,8 +262,29 @@ const registerRules = {
     birth_date: [{ required: true, message: '请选择出生日期', trigger: 'change' }]
 };
 
-// 获取最近的学校信息
+const classroomRules = {
+    name: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
+    school: [{ required: true, message: '请输入学校', trigger: 'blur' }],
+    grade: [{ required: true, message: '请输入年级', trigger: 'blur' }],
+    class_number: [{ required: true, message: '请输入班级', trigger: 'blur' }],
+    birth_date: [{ required: true, message: '请选择出生日期', trigger: 'change' }]
+};
+
+// 读取应用配置及最近的学校信息
 onMounted(async () => {
+    try {
+        const cfgRes = await fetch('/app-config.json', { cache: 'no-store' });
+        if (cfgRes.ok) {
+            const cfg = await cfgRes.json();
+            classroomEnabled.value = cfg.enableClassroomExperience !== false;
+            if (!classroomEnabled.value) {
+                loginType.value = 'research';
+            }
+        }
+    } catch (error) {
+        console.warn('读取应用配置失败，使用默认配置:', error);
+    }
+
     try {
         const response = await fetch('/api/users/schools/recent');
         if (response.ok) {
@@ -213,7 +293,9 @@ onMounted(async () => {
 
             // 如果有最近的学校，自动填充最后一个
             if (recentSchools.value.length > 0) {
-                registerForm.school = recentSchools.value[recentSchools.value.length - 1];
+                const lastSchool = recentSchools.value[recentSchools.value.length - 1];
+                registerForm.school = lastSchool;
+                classroomForm.school = lastSchool;
             }
         }
     } catch (error) {
@@ -347,6 +429,36 @@ const submitRegister = async () => {
         }
     });
 };
+
+const submitClassroom = async () => {
+    if (!classroomRef.value) return;
+
+    await classroomRef.value.validate(async (valid) => {
+        if (!valid) return;
+
+        loading.value = true;
+        try {
+            const response = await fetch('/api/users/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(classroomForm)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                enterPlatform(result);
+            } else {
+                ElMessage.error(result.detail || result.message || '创建用户失败，请重试');
+            }
+        } catch (error) {
+            console.error('创建用户失败:', error);
+            ElMessage.error('创建用户失败，请检查网络后重试');
+        } finally {
+            loading.value = false;
+        }
+    });
+};
 </script>
 
 <style scoped>
@@ -446,6 +558,39 @@ const submitRegister = async () => {
     border-radius: var(--r-xl);
     box-shadow: var(--sh-lg);
     padding: clamp(24px, 3vw, 36px);
+}
+
+/* 科研登录 / 课堂体验切换 */
+.login-type-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink-100, #eef1f6);
+}
+
+.type-btn {
+    border: 1px solid var(--ink-200, #dce2ec);
+    background: #fff;
+    padding: 9px 0;
+    border-radius: var(--r-md, 10px);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-600, #4b5563);
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.type-btn:hover {
+    border-color: var(--brand-400, #7d95ff);
+    color: var(--brand-600);
+}
+
+.type-btn.active {
+    border-color: var(--brand-600, #3a56d4);
+    background: var(--brand-50, #eef2ff);
+    color: var(--brand-600, #3a56d4);
 }
 
 /* 登录 / 注册切换 */

@@ -16,7 +16,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
-    allowedHosts: ['eduscreen.psyventures.cn', 'localhost'],
+    allowedHosts: ['eduscreen.psyventures.cn', 'train.yanglab.psyventures.cn', 'localhost'],
     proxy: {
       '/api': {
         // 默认使用本地开发环境，除非明确设置为生产环境
