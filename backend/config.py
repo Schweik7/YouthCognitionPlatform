@@ -75,8 +75,6 @@ class Settings(BaseSettings):
             self.CORS_ORIGINS = [
                 "https://screen.yanglab.psyventures.cn",
                 "http://screen.yanglab.psyventures.cn",
-                "https://train.yanglab.psyventures.cn",
-                "http://train.yanglab.psyventures.cn",
                 "http://localhost:5173"  # 开发时仍可访问
             ]
             self.PORT = 8003  # 临时部署端口
@@ -84,9 +82,7 @@ class Settings(BaseSettings):
             self.DEBUG = False
             self.CORS_ORIGINS = [
                 "https://screen.yanglab.psyventures.cn",
-                "http://screen.yanglab.psyventures.cn",
-                "https://train.yanglab.psyventures.cn",
-                "http://train.yanglab.psyventures.cn"
+                "http://screen.yanglab.psyventures.cn"
             ]
             self.PORT = 8003
 
