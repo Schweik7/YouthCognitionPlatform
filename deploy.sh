@@ -81,7 +81,7 @@ echo -e "${GREEN}后端PID: $BACKEND_PID${NC}"
 
 if [ "$ENVIRONMENT" = "staging" ]; then
     echo -e "${GREEN}生产环境访问地址:${NC}"
-    echo -e "${GREEN}前端: https://eduscreen.psyventures.cn${NC}"
+    echo -e "${GREEN}前端: https://screen.yanglab.psyventures.cn${NC}"
     echo -e "${GREEN}后端API: https://eduscreenapi.psyventures.cn${NC}"
 fi
 

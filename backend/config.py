@@ -73,8 +73,8 @@ class Settings(BaseSettings):
         elif self.ENVIRONMENT == Environment.STAGING:
             self.DEBUG = False  # 临时部署也承载真实数据，不能开启会重建数据库的调试模式
             self.CORS_ORIGINS = [
-                "https://eduscreen.psyventures.cn",
-                "http://eduscreen.psyventures.cn",
+                "https://screen.yanglab.psyventures.cn",
+                "http://screen.yanglab.psyventures.cn",
                 "https://train.yanglab.psyventures.cn",
                 "http://train.yanglab.psyventures.cn",
                 "http://localhost:5173"  # 开发时仍可访问
@@ -83,8 +83,8 @@ class Settings(BaseSettings):
         elif self.ENVIRONMENT == Environment.PRODUCTION:
             self.DEBUG = False
             self.CORS_ORIGINS = [
-                "https://eduscreen.psyventures.cn",
-                "http://eduscreen.psyventures.cn",
+                "https://screen.yanglab.psyventures.cn",
+                "http://screen.yanglab.psyventures.cn",
                 "https://train.yanglab.psyventures.cn",
                 "http://train.yanglab.psyventures.cn"
             ]
