@@ -195,7 +195,7 @@ const testResults = ref({
 });
 
 // 题目分组
-const groups = ['A', 'AB', 'B', 'C', 'D', 'E'];
+const groups = ['A', 'B', 'AB',  'C', 'D', 'E'];
 
 // 当前题目
 const currentQuestion = computed(() => {
