@@ -24,7 +24,7 @@ DATA_DIR = Path(settings.DATA_DIR)
 ANSWER_KEY_PATH = DATA_DIR / "CRT_answer.json"
 
 # 题目配置
-GROUPS = ["A", "AB", "B", "C", "D", "E"]
+GROUPS = ["A", "B", "AB", "C", "D", "E"]
 QUESTIONS_PER_GROUP = 12
 TOTAL_QUESTIONS = 72
 
